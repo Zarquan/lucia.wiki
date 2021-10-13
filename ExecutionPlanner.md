@@ -1,4 +1,4 @@
-## Execution planner
+## Introduction
 
 The Execution Planner Service (EPS) interface aims to provide a simple way to discover and access computing services.
 
@@ -25,6 +25,8 @@ If we imagine a system capable of deploying and executing a complex chain of int
 
 The design of the EPS aims to address this complexity using the Separation of Concerns pattern to delegate as much as possible to the Service instances
 
+## /accepts interface
+
 The the EPS interface defines a simple stateless HTTP interface for checking if a Service will accept a Task. Delegating all of the complexity of handling the type specific criteria to the Services themselves.
 
 The specification for the interface is based on a simple HTTP endpoint that supports either GET or POST requests.
@@ -49,12 +51,19 @@ If the service does accept `binder` Tasks then it replies with a simple JSON res
         }
     }
 
-Note that the contents of the `serviceinfo` element are not defined by the EPS interface.
+That the contents of the `serviceinfo` element are not defined by the EPS interface.
 The `serviceinfo` element is an optional block that may contain Service specific details. The content of the `serviceinfo` element depends entirely on the definition of the Task type.
 
 In this example, we are assuming that to execute a `binder` Task the client would need to know the endpoint of the Binder service.
 The details of what kind of service is located at that endpoint and how to use it are all part of the specification of the `binder` Task type.
 
+This is the possibly the simplest version of the EPS interface, but there is already scope for improving it.
+
+In this example the term `binder` refers to the Binder service provided by the [https://mybinder.org/](https://mybinder.org/) organization.
+
+
+
+ 
 
 
 
