@@ -12,7 +12,7 @@ The simplest case is just to match the type of task with the type of Service, us
 
     SELECT * FROM services WHERE servicetype = 'binder'
 
-This works for a small set of fixed task types a simple set of criteria for accepting a Task.
+This works for a small fixed set of Task types with a simple set of criteria for accepting a Task.
 However as the range and complexity of Task types begins to grow this centralised solution becomes harder to maintain.
 
 Different types of Tasks will have different metadata to describe them and different Service instances will have different criteria for accepting or rejecting Tasks.
