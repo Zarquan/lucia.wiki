@@ -4,7 +4,7 @@ The Execution Planner Service (EPS) interface aims to provide a simple way to di
 
 The design of the EPS interface is based around two key classes of objects, computing Tasks and Services.
 
-The primary question the EPS interface is designed to answer is _"where can I run this Task ?"_ More specifically, _"which computing Services are able (and willing) to run this Task?"_
+The primary question the EPS interface is designed to answer is _"where can I run this Task ?"_ More specifically, _"which computing Services are able to run this Task for me?"_
 
 The simplest solution would be for a central agency to maintain enough metadata about all the available computing Services to be able to answer that question using a simple database query.
 
