@@ -33,39 +33,102 @@ The specification for the interface is based on a simple HTTP endpoint that supp
 
 Replicating the simplest use case outlined above, where the name of the Task type matches the type that the Service implements, the client can call the EPS interface with one parameter, the task type.
 
-    HTTP GET /accepts?tasktype=binder
+    HTTP GET /accepts?tasktype=jupyter-notebook
 
-If the service does not accept `binder` Tasks, then it replies with a simple JSON response containing a `reponsecode` of `NO`.
+If the service does not accept `jupyter-notebook` Tasks, then it can simply reply with JSON response containing a `reponsecode` of `NO`.
 
     {
     "reponsecode": "NO"
     }
 
-If the service does accept `binder` Tasks then it replies with a simple JSON response containing a `reponsecode` of `YES` along with details of how to execute the Task.
+If the service does accept `jupyter-notebook` Tasks then it replies with a simple JSON response containing a `reponsecode` of `YES` along with details of how to execute the Task.
 
     {
     "reponsecode": "YES",
-    "servicetype": "binder",
+    "servicetype": "jupyter-hub",
+    "serviceinfo": {
+        "endpoint": "http://jupyter.example.org/"
+        }
+    }
+
+The `servicetype` value tells the client what kind of service is available, and the `serviceinfo` element provides details of how to connect to it.
+
+In this example, the `tasktype=jupyter-notebook` term in the request applies to a generic Juptyer notebook, as defined by the [Jupyter](https://jupyter.org/) project.
+
+In the response, the term `servicetype=jupyter-hub` refers to a Juptyer Hub service, as defined by the [Jupyter](https://jupyter.org/) project.
+
+The contents of the `serviceinfo` element in the response are not defined by the EPS interface.
+The content of the `serviceinfo` element depends entirely on the definition of the Task type.
+
+In this example, in order to run their notebook a client would need to know the endpoint URL of the Juptyer Hub service, which is provided in the `serviceinfo.endpoint` element of the response.
+
+The client can then pass a the notebook, or URL pointing to the notebook, to the Juptyer Hub service to launch the Task.
+
+It is also possible to run a  generic Juptyer notebook in a Binder service, as defined by the [Binder](https://mybinder.org/) project.
+In which case, a Binder service would reply with the following response.
+
+    {
+    "reponsecode": "YES",
+    "servicetype": "binder-hub",
     "serviceinfo": {
         "endpoint": "http://binder.example.org/"
         }
     }
 
-That the contents of the `serviceinfo` element are not defined by the EPS interface.
-The `serviceinfo` element is an optional block that may contain Service specific details. The content of the `serviceinfo` element depends entirely on the definition of the Task type.
+The response from the Binder Hub service is similar to the response from the Jupyter Hub service, but the meaning is slightly different. Declaring the `servicetype` as `jupyter-hub` or `binder-hub` in the response, tells the client what kind of service to expect at the endpoint URL. It is then up to the client to decide how to send the details of the notebook to the service based on the service type.
 
-In this example, we are assuming that to execute a `binder` Task the client would need to know the endpoint of the Binder service.
-The details of what kind of service is located at that endpoint and how to use it are all part of the specification of the `binder` Task type.
+A Binder Hub service can handle a more complex Task than just a generic Jupyter notebook. If the notebook comes as part of a git repository that contains a dependency file, such as `requirements.txt` or `environment.yml` then a Binder Hub service can use the additional information to build a Docker container based on the requirements and deploy it in the Binder Hub service.
 
-This is the possibly the simplest version of the EPS interface, but there is already scope for improving it.
+If a Task requires these additional dependencies, then the client can use a different Task type in the request
 
-In this example the term `binder` refers to the Binder service provided by the [https://mybinder.org/](https://mybinder.org/) organization.
+    HTTP GET /accepts?tasktype=binder-notebook
 
+The generic Jupyter Hub services does not accept `binder-notebook` Tasks, so it simply replies with JSON response containing a `reponsecode` of `NO`.
 
+    {
+    "reponsecode": "NO"
+    }
 
+The Binder service would reply with the same positive response, with the `servicetype` set to `binder-hub` and the `serviceinfo.endpoint` providing the endpoint URL to send the Task to.
+
+    {
+    "reponsecode": "YES",
+    "servicetype": "binder-hub",
+    "serviceinfo": {
+        "endpoint": "http://binder.example.org/"
+        }
+    }
+
+In this case, the client would pass a URL pointing to the Git repository containing the Jupyter notebook and the `requirements.txt` or `environment.yml` dependency files needed to build and run the Docker container.
+
+In terms of the ESCAPE project there may be additional components beyond simply adding software dependencies that a Task may require.
+If a notebook requires access to data in the ESCAPE DataLake, then the notebook needs to be run on a platform that is co-located with a Rucio service, and be able to pass the appropriate authentication tokens into the notebook environment to enable it to access data in the DataLake.
+
+In order to specify a Task that requires these additional components to be in place, we can define a new Task type, `esap-notebook`, which refers to a notebook Task defined by the ESCAPE ESAP project.
+
+If a notebook requires access to data in the ESCAPE DataLake, then the client can use this new Task type to check if a Service supports this environment. 
+
+    HTTP GET /accepts?tasktype=esap-notebook
+
+In this case, the generic JupyterHub and BinderHub services would not understand the new Task type, and so would reply with a negative response.
+
+    {
+    "reponsecode": "NO"
+    }
  
+A service that can provide access to data in the ESCAPE DataLake and understands what this new Task type means would reply with a positive response. 
 
+    {
+    "reponsecode": "YES",
+    "servicetype": "binder-hub",
+    "serviceinfo": {
+        "endpoint": "http://binder.example.eu/"
+        }
+    }
 
+Note that the Service type in the response is still `binder-hub`. This is because the in this case service is a standard deployment of a BinderHub service, so the interface for using the Service is the same as the generic BinderHub.
+The difference with this Service instance is that it is deployed within the ESCAPE network and co-located with a Rucio endpoint capable of providing access to the ESCAPE DataLake.
+This means that in addition to being able to run generic `jupyter-notebook` and `binder-notebook` Tasks, it is also capable of providing access to the ESCAPE DataLake needed to run an `esap-notebook` Task.
 
 
 
