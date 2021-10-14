@@ -1,10 +1,10 @@
 ## Introduction
 
-The Execution Planner Service (EPS) interface aims to provide a simple way to discover and access computing services.
+The Execution Planner (EP) interface aims to provide a simple way to discover and access computing services.
 
-The design of the EPS interface is based around two key classes of objects, computing Tasks and Services.
+The design of the EP interface is based around two key classes of objects, computing Tasks and Services.
 
-The primary question the EPS interface is designed to answer is _"where can I run this Task ?"_ More specifically, _"which computing Services are able to run this Task for me?"_
+The primary question the EP interface is designed to answer is _"where can I run this Task ?"_ More specifically, _"which computing Services are able to run this Task for me?"_
 
 The simplest solution would be for a central agency to maintain enough metadata about all the available computing Services to be able to answer that question using a simple database query.
 
@@ -21,16 +21,16 @@ Each time a new type of Service or Task becomes available, even if it is just a 
 As the system evolves, we can see the criteria or rules for accepting a Task growing in complexity over time.
 If we imagine a system capable of deploying and executing a complex chain of interconnected software components, the criteria for accepting or rejecting a complex Task like this will also also grow in complexity.
 
-The design of the EPS aims to address this complexity using the [Separation of Concerns](https://en.wikipedia.org/wiki/Separation_of_concerns) pattern to delegate as much as possible to the Service instances
+The design of the EP aims to address this complexity using the [Separation of Concerns](https://en.wikipedia.org/wiki/Separation_of_concerns) pattern to delegate as much as possible to the Service instances
 
 ## Basic /accepts query
 
-The the EPS interface defines a simple stateless HTTP interface for checking if a Service will accept a Task. Delegating all of the complexity of handling the type specific criteria to the Services themselves.
+The the EP interface defines a simple stateless HTTP interface for checking if a Service will accept a Task. Delegating all of the complexity of handling the type specific criteria to the Services themselves.
 
 The specification for the interface is based on a simple HTTP endpoint that supports either GET or POST requests.
 
 ### Jupyter notebook
-Replicating the simplest use case outlined above, where the name of the Task type matches the type that the Service implements, the client can call the EPS interface with one parameter, the Task type.
+Replicating the simplest use case outlined above, where the name of the Task type matches the type that the Service implements, the client can call the EP interface with one parameter, the Task type.
 
     HTTP GET /accepts?tasktype=jupyter-notebook
 
@@ -137,12 +137,12 @@ The EP service for a public access Service like this may accept any HTTP request
 However, Services provided as part of the ESCAPE project may need to restrict their use to members of the ESCAPE project.
 
 The EP service for a protected Service may use a variety of authentication methods to determine the identity of the client request.
-In this situation, the content and meaning of the responses from the EPS service are as follows:
+In this situation, the content and meaning of the responses from the EP service are as follows:
 
-* If the client is not authenticated, and the EPS service allows anonymous requests, then it evaluates the Task criteria without reference to the client identity.
+* If the client is not authenticated, and the EP service allows anonymous requests, then it evaluates the Task criteria without reference to the client identity.
 
 * If the client is not authenticated, and the EP service requires authentication, then it may follow the OIDC sequence, redirecting the client to an appropriate OIDC authentication service, such as the ESCAPE IAM service.
-* If the client is authenticated, but the identity supplied is not authorized to access the EP service, then the EPS service may reply with a HTTP [403 Forbidden](https://en.wikipedia.org/wiki/HTTP_403) response.
+* If the client is authenticated, but the identity supplied is not authorized to access the EP service, then the EP service may reply with a HTTP [403 Forbidden](https://en.wikipedia.org/wiki/HTTP_403) response.
 * If the client is authenticated, and identity supplied is authorized to access the EP service, then the EP service evaluates the Task criteria using the authenticated identity.
 
 * If the client is authenticated, and identity supplied is authorized to execute the Task on the target Service, then the EP service replies with a positive response based on the Task criteria.
