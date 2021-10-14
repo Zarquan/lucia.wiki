@@ -16,12 +16,10 @@ This works for a small fixed set of Task types with a simple set of criteria for
 However as the range and complexity of Task types begins to grow this centralised solution becomes harder to maintain.
 
 Different types of Tasks will have different metadata to describe them and different Service instances will have different criteria for accepting or rejecting Tasks.
-
 Each time a new type of Service or Task becomes available, even if it is just a version increment of an existing type, the software for evaluating an execution request will need to be updated.
 
 As the system evolves, we can see the criteria or rules for accepting a Task growing in complexity over time.
-
-If we imagine a system capable of deploying and executing a complex chain of interconnected software components, the criteria for accepting a Task like this will also also grow in complexity.
+If we imagine a system capable of deploying and executing a complex chain of interconnected software components, the criteria for accepting or rejecting a complex Task like this will also also grow in complexity.
 
 The design of the EPS aims to address this complexity using the [Separation of Concerns](https://en.wikipedia.org/wiki/Separation_of_concerns) pattern to delegate as much as possible to the Service instances
 
