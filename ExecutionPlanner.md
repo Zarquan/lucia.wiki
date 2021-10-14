@@ -55,11 +55,7 @@ The `servicetype` value tells the client what kind of service is available, and 
 In this example, the `tasktype=jupyter-notebook` term in the request applies to a generic Juptyer notebook, as defined by the [Jupyter](https://jupyter.org/) project.
 In the response, the term `servicetype=jupyter-hub` refers to a JuptyerHub service, as defined by the [Jupyter](https://jupyter.org/) project.
 
-* The contents of the `serviceinfo` element in the response are not defined by the EPS interface.
-* The content of the `serviceinfo` element depends entirely on the definition of the Task type.
-
 In order to run a notebook in a JupyterHub Service, a client would need to know the endpoint URL of the Service, which is provided in the `serviceinfo.endpoint` element of the response.
-
 The client can use this endpoint URL to pass the notebook to the JuptyerHub Service and launch the Task.
 
 ### Binder notebook
