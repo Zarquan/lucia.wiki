@@ -158,7 +158,7 @@ In the simplest case the EP sercive may just reply with a `NO`. This simply says
     "reponseword": "NO"
     }
 
-To be more informative, the EP service may supply additional detail in the `repsonseinfo` element. 
+To be more informative, the EP service may supply additional detail in the optional `repsonseinfo` element. 
 
     {
     "reponseword": "NO"
