@@ -148,15 +148,16 @@ In this situation, the content and meaning of the responses from the EP service 
 * If the client is authenticated, and identity supplied is authorized to execute the Task on the target Service, then the EP service replies with a positive response based on the Task criteria.
 * If the user is authenticated, but the identity supplied is not authorized to execute the Task on the target Service, then the EP service replies with a negative response.
 
+
     {
     "reponseword": "NO"
     }
 
 The difference between the two "not authorized" responses is subtle but important.
-* A HTTP 403 response means the client is not allowed to use the EP service. They are not allowed to ask the question.
-* The EP service `NO` response means the client is allowed to ask, but the reply is no, the requesting identity is not able to run the Task.
+* A HTTP 403 response means the requesting identity is not allowed to use the EP service. They are not allowed to ask the question.
+* The EP service `NO` response means the requesting identity is allowed to ask, but the reply is `NO`, they are not able to run the Task.
 
-To be more informative, the client may supply additional detail in the `repsonseinfo` element. 
+To be more informative, the EP service may supply additional detail in the `repsonseinfo` element. 
 
     {
     "reponseword": "NO"
@@ -166,6 +167,6 @@ To be more informative, the client may supply additional detail in the `repsonse
         }
     }
 
-An EP `NO` response with `reponseinfo.httpcode` set to 403 means that the reason for the `NO` is that the identity supplied with the EP request is not authorised to run the task on the target Service, and they would likley receive a HTTP 403 response from the target Service if they tried.
+An EP `NO` response with `reponseinfo.httpcode` set to 403 means that the reason for the `NO` is that the identity supplied with the EP request is not authorised to run the task on the target Service, and they would receive a HTTP 403 response from the target Service if they tried.
 
 ## Resources
