@@ -34,16 +34,16 @@ Replicating the simplest use case outlined above, where the name of the Task typ
 
     HTTP GET /accepts?tasktype=jupyter-notebook
 
-If the service does not accept `jupyter-notebook` Tasks, then it can simply reply with JSON response containing a `reponsecode` of `NO`.
+If the service does not accept `jupyter-notebook` Tasks, then it can simply reply with JSON response containing a `reponseword` of `NO`.
 
     {
-    "reponsecode": "NO"
+    "reponseword": "NO"
     }
 
-If the service does accept `jupyter-notebook` Tasks then it replies with a simple JSON response containing a `reponsecode` of `YES` along with details of how to execute the Task.
+If the service does accept `jupyter-notebook` Tasks then it replies with a simple JSON response containing a `reponseword` of `YES` along with details of how to execute the Task.
 
     {
-    "reponsecode": "YES",
+    "reponseword": "YES",
     "servicetype": "jupyter-hub",
     "serviceinfo": {
         "endpoint": "http://jupyter.example.org/"
@@ -63,7 +63,7 @@ It is also possible to run a  generic Juptyer notebook in a Binder service, as d
 In which case, a Binder service would reply with the following response.
 
     {
-    "reponsecode": "YES",
+    "reponseword": "YES",
     "servicetype": "binder-hub",
     "serviceinfo": {
         "endpoint": "http://binder.example.org/"
@@ -78,16 +78,16 @@ If a Task requires these additional dependencies, then the client can use a diff
 
     HTTP GET /accepts?tasktype=binder-notebook
 
-A generic JupyterHub services would not accept a `binder-notebook` Task, so it simply replies with JSON response containing a `reponsecode` of `NO`.
+A generic JupyterHub services would not accept a `binder-notebook` Task, so it simply replies with JSON response containing a `reponseword` of `NO`.
 
     {
-    "reponsecode": "NO"
+    "reponseword": "NO"
     }
 
 A BinderHub service would reply with a positive response, with the `servicetype` set to `binder-hub` and the `serviceinfo.endpoint` providing the endpoint URL to send the Task to.
 
     {
-    "reponsecode": "YES",
+    "reponseword": "YES",
     "servicetype": "binder-hub",
     "serviceinfo": {
         "endpoint": "http://binder.example.org/"
@@ -109,23 +109,63 @@ If a notebook requires access to data in the ESCAPE DataLake, then the client ca
 In this case, the generic JupyterHub and BinderHub services would not understand the new Task type, and so would reply with a negative response.
 
     {
-    "reponsecode": "NO"
+    "reponseword": "NO"
     }
  
 A service that can provide access to data in the ESCAPE DataLake and understands what this new Task type means would reply with a positive response. 
 
     {
-    "reponsecode": "YES",
+    "reponseword": "YES",
     "servicetype": "binder-hub",
     "serviceinfo": {
         "endpoint": "http://binder.example.eu/"
         }
     }
 
-Note that the Service type in the response is still `binder-hub`. This is because the in this case service is a standard deployment of a BinderHub service, so the interface for using the Service is the same as the generic BinderHub.
+Note that the Service type in the response is still `binder-hub`. This is because the available Service is a standard deployment of a BinderHub service, so the interface for using the Service is the same as the generic BinderHub.
+
 The difference with this Service instance is that it is deployed within the ESCAPE network and co-located with a Rucio endpoint capable of providing access to the ESCAPE DataLake.
-This means that in addition to being able to run generic `jupyter-notebook` and `binder-notebook` Tasks, it is also capable of providing access to the ESCAPE DataLake needed to run an `esap-notebook` Task.
+This means that in addition to being able to run generic `jupyter-notebook` and `binder-notebook` Tasks, it is also capable of understanding and executing an `esap-notebook` Task.
 
+## Authentication
+Different Service instances may have different criteria for who they will allow to execute Tasks on their Service. 
 
+In the case of a BinderHub Service, the [BinderHub Federation](https://mybinder.readthedocs.io/en/latest/about/federation.html) provides a free service open to the public to use [[1]](https://mybinder.readthedocs.io/en/latest/about/about.html).
 
+The EP service for a public access Service like this may accept any HTTP request, without authentication, and evaluates the Task criteria without reference to the user identity.
 
+However, Services provided as part of the ESCAPE project may need to restrict their use to members of the ESCAPE project.
+
+The EP service for a protected Service may use a variety of authentication methods to determine the identity of the client request.
+In this situation, the content and meaning of the responses from the EPS service are as follows:
+
+* If the client is not authenticated, and the EPS service allows anonymous requests, then it evaluates the Task criteria without reference to the client identity.
+
+* If the client is not authenticated, and the EP service requires authentication, then it may follow the OIDC sequence, redirecting the client to an appropriate OIDC authentication service, such as the ESCAPE IAM service.
+* If the client is authenticated, but the identity supplied is not authorized to access the EP service, then the EPS service may reply with a HTTP [403 Forbidden](https://en.wikipedia.org/wiki/HTTP_403) response.
+* If the client is authenticated, and identity supplied is authorized to access the EP service, then the EP service evaluates the Task criteria using the authenticated identity.
+
+* If the client is authenticated, and identity supplied is authorized to execute the Task on the target Service, then the EP service replies with a positive response based on the Task criteria.
+* If the user is authenticated, but the identity supplied is not authorized to execute the Task on the target Service, then the EP service replies with a negative response.
+
+    {
+    "reponseword": "NO"
+    }
+
+The difference between the two "not authorized" responses is subtle but important.
+* A HTTP 403 response means the client is not allowed to use the EP service. They are not allowed to ask the question.
+* The EP service `NO` response means the client is allowed to ask, but the reply is no, the requesting identity is not able to run the Task.
+
+To be more informative, the client may supply additional detail in the `repsonseinfo` element. 
+
+    {
+    "reponseword": "NO"
+    "reponseinfo": {
+        "httpcode": 403
+        "reason": "Not authorised"
+        }
+    }
+
+An EP `NO` response with `reponseinfo.httpcode` set to 403 means that the reason for the `NO` is that the identity supplied with the EP request is not authorised to run the task on the target Service, and they would likley receive a HTTP 403 response from the target Service if they tried.
+
+## Resources
